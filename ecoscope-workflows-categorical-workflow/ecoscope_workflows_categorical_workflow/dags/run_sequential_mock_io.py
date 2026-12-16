@@ -110,7 +110,6 @@ def main(params: dict[str, Any], validate_params_schema: bool = True):
         .validate()
         .set_task_instance_id("workflow_details")
         .handle_errors()
-        .with_tracing()
         .skipif(
             conditions=[
                 any_is_empty_df,
@@ -118,6 +117,7 @@ def main(params: dict[str, Any], validate_params_schema: bool = True):
             ],
             unpack_depth=1,
         )
+        .with_tracing()
         .partial(**(params.get("workflow_details") or {}))
         .call()
     )
@@ -127,7 +127,6 @@ def main(params: dict[str, Any], validate_params_schema: bool = True):
         .validate()
         .set_task_instance_id("er_client")
         .handle_errors()
-        .with_tracing()
         .skipif(
             conditions=[
                 any_is_empty_df,
@@ -135,6 +134,7 @@ def main(params: dict[str, Any], validate_params_schema: bool = True):
             ],
             unpack_depth=1,
         )
+        .with_tracing()
         .partial(**(params.get("er_client") or {}))
         .call()
     )
@@ -144,7 +144,6 @@ def main(params: dict[str, Any], validate_params_schema: bool = True):
         .validate()
         .set_task_instance_id("time_range")
         .handle_errors()
-        .with_tracing()
         .skipif(
             conditions=[
                 any_is_empty_df,
@@ -152,6 +151,7 @@ def main(params: dict[str, Any], validate_params_schema: bool = True):
             ],
             unpack_depth=1,
         )
+        .with_tracing()
         .partial(time_format="%d %b %Y %H:%M:%S %Z", **(params.get("time_range") or {}))
         .call()
     )
@@ -161,7 +161,6 @@ def main(params: dict[str, Any], validate_params_schema: bool = True):
         .validate()
         .set_task_instance_id("get_timezone")
         .handle_errors()
-        .with_tracing()
         .skipif(
             conditions=[
                 any_is_empty_df,
@@ -169,6 +168,7 @@ def main(params: dict[str, Any], validate_params_schema: bool = True):
             ],
             unpack_depth=1,
         )
+        .with_tracing()
         .partial(time_range=time_range, **(params.get("get_timezone") or {}))
         .call()
     )
@@ -178,7 +178,6 @@ def main(params: dict[str, Any], validate_params_schema: bool = True):
         .validate()
         .set_task_instance_id("fields")
         .handle_errors()
-        .with_tracing()
         .skipif(
             conditions=[
                 any_is_empty_df,
@@ -186,6 +185,7 @@ def main(params: dict[str, Any], validate_params_schema: bool = True):
             ],
             unpack_depth=1,
         )
+        .with_tracing()
         .partial(**(params.get("fields") or {}))
         .call()
     )
@@ -195,7 +195,6 @@ def main(params: dict[str, Any], validate_params_schema: bool = True):
         .validate()
         .set_task_instance_id("groupers")
         .handle_errors()
-        .with_tracing()
         .skipif(
             conditions=[
                 any_is_empty_df,
@@ -203,6 +202,7 @@ def main(params: dict[str, Any], validate_params_schema: bool = True):
             ],
             unpack_depth=1,
         )
+        .with_tracing()
         .partial(**(params.get("groupers") or {}))
         .call()
     )
@@ -212,7 +212,6 @@ def main(params: dict[str, Any], validate_params_schema: bool = True):
         .validate()
         .set_task_instance_id("base_maps")
         .handle_errors()
-        .with_tracing()
         .skipif(
             conditions=[
                 any_is_empty_df,
@@ -220,6 +219,7 @@ def main(params: dict[str, Any], validate_params_schema: bool = True):
             ],
             unpack_depth=1,
         )
+        .with_tracing()
         .partial(**(params.get("base_maps") or {}))
         .call()
     )
@@ -229,7 +229,6 @@ def main(params: dict[str, Any], validate_params_schema: bool = True):
         # 🧪 validation omitted for mocked IO task (returns pre-loaded example data)
         .set_task_instance_id("catalogue")
         .handle_errors()
-        .with_tracing()
         .skipif(
             conditions=[
                 any_is_empty_df,
@@ -237,16 +236,18 @@ def main(params: dict[str, Any], validate_params_schema: bool = True):
             ],
             unpack_depth=1,
         )
+        .with_tracing()
         .partial(client=er_client, fields=fields, **(params.get("catalogue") or {}))
         .call()
     )
+
+    del fields
 
     events = (
         task(get_categorical_events)
         # 🧪 validation omitted for mocked IO task (returns pre-loaded example data)
         .set_task_instance_id("events")
         .handle_errors()
-        .with_tracing()
         .skipif(
             conditions=[
                 any_is_empty_df,
@@ -254,6 +255,7 @@ def main(params: dict[str, Any], validate_params_schema: bool = True):
             ],
             unpack_depth=1,
         )
+        .with_tracing()
         .partial(
             client=er_client,
             time_range=time_range,
@@ -263,12 +265,13 @@ def main(params: dict[str, Any], validate_params_schema: bool = True):
         .call()
     )
 
+    del er_client
+
     events_local_time = (
         task(convert_values_to_timezone)
         .validate()
         .set_task_instance_id("events_local_time")
         .handle_errors()
-        .with_tracing()
         .skipif(
             conditions=[
                 any_is_empty_df,
@@ -276,6 +279,7 @@ def main(params: dict[str, Any], validate_params_schema: bool = True):
             ],
             unpack_depth=1,
         )
+        .with_tracing()
         .partial(
             df=events,
             timezone=get_timezone,
@@ -285,12 +289,13 @@ def main(params: dict[str, Any], validate_params_schema: bool = True):
         .call()
     )
 
+    del get_timezone, events
+
     events_temporal_index = (
         task(add_temporal_index)
         .validate()
         .set_task_instance_id("events_temporal_index")
         .handle_errors()
-        .with_tracing()
         .skipif(
             conditions=[
                 any_is_empty_df,
@@ -298,6 +303,7 @@ def main(params: dict[str, Any], validate_params_schema: bool = True):
             ],
             unpack_depth=1,
         )
+        .with_tracing()
         .partial(
             df=events_local_time,
             time_col="time",
@@ -309,12 +315,13 @@ def main(params: dict[str, Any], validate_params_schema: bool = True):
         .call()
     )
 
+    del events_local_time
+
     ranking = (
         task(rank_categorical_values)
         .validate()
         .set_task_instance_id("ranking")
         .handle_errors()
-        .with_tracing()
         .skipif(
             conditions=[
                 any_is_empty_df,
@@ -322,6 +329,7 @@ def main(params: dict[str, Any], validate_params_schema: bool = True):
             ],
             unpack_depth=1,
         )
+        .with_tracing()
         .partial(
             df=events_temporal_index,
             catalogue=catalogue,
@@ -335,7 +343,6 @@ def main(params: dict[str, Any], validate_params_schema: bool = True):
         .validate()
         .set_task_instance_id("events_split")
         .handle_errors()
-        .with_tracing()
         .skipif(
             conditions=[
                 any_is_empty_df,
@@ -343,6 +350,7 @@ def main(params: dict[str, Any], validate_params_schema: bool = True):
             ],
             unpack_depth=1,
         )
+        .with_tracing()
         .partial(
             df=events_temporal_index,
             groupers=groupers,
@@ -356,7 +364,6 @@ def main(params: dict[str, Any], validate_params_schema: bool = True):
         .validate()
         .set_task_instance_id("trend_period")
         .handle_errors()
-        .with_tracing()
         .skipif(
             conditions=[
                 any_is_empty_df,
@@ -364,6 +371,7 @@ def main(params: dict[str, Any], validate_params_schema: bool = True):
             ],
             unpack_depth=1,
         )
+        .with_tracing()
         .partial(**(params.get("trend_period") or {}))
         .call()
     )
@@ -373,7 +381,6 @@ def main(params: dict[str, Any], validate_params_schema: bool = True):
         .validate()
         .set_task_instance_id("main_over_time_title")
         .handle_errors()
-        .with_tracing()
         .skipif(
             conditions=[
                 any_is_empty_df,
@@ -381,6 +388,7 @@ def main(params: dict[str, Any], validate_params_schema: bool = True):
             ],
             unpack_depth=1,
         )
+        .with_tracing()
         .partial(
             catalogue=catalogue,
             template="{main} over time",
@@ -394,7 +402,6 @@ def main(params: dict[str, Any], validate_params_schema: bool = True):
         .validate()
         .set_task_instance_id("trends_main")
         .handle_errors()
-        .with_tracing()
         .skipif(
             conditions=[
                 any_is_empty_df,
@@ -402,6 +409,7 @@ def main(params: dict[str, Any], validate_params_schema: bool = True):
             ],
             unpack_depth=1,
         )
+        .with_tracing()
         .partial(
             catalogue=catalogue,
             ranking=ranking,
@@ -417,7 +425,6 @@ def main(params: dict[str, Any], validate_params_schema: bool = True):
         .validate()
         .set_task_instance_id("trends_main_html")
         .handle_errors()
-        .with_tracing()
         .skipif(
             conditions=[
                 any_is_empty_df,
@@ -425,6 +432,7 @@ def main(params: dict[str, Any], validate_params_schema: bool = True):
             ],
             unpack_depth=1,
         )
+        .with_tracing()
         .partial(
             root_path=os.environ["ECOSCOPE_WORKFLOWS_RESULTS"],
             filename_suffix="main_field_over_time",
@@ -433,44 +441,49 @@ def main(params: dict[str, Any], validate_params_schema: bool = True):
         .mapvalues(argnames=["text"], argvalues=trends_main)
     )
 
+    del trends_main
+
     trends_main_widget = (
         task(create_plot_widget_single_view)
         .validate()
         .set_task_instance_id("trends_main_widget")
         .handle_errors()
-        .with_tracing()
         .skipif(
             conditions=[
                 never,
             ],
             unpack_depth=1,
         )
+        .with_tracing()
         .partial(title=main_over_time_title, **(params.get("trends_main_widget") or {}))
         .map(argnames=["view", "data"], argvalues=trends_main_html)
     )
+
+    del main_over_time_title, trends_main_html
 
     trends_main_merged = (
         task(merge_widget_views)
         .validate()
         .set_task_instance_id("trends_main_merged")
         .handle_errors()
-        .with_tracing()
         .skipif(
             conditions=[
                 never,
             ],
             unpack_depth=1,
         )
+        .with_tracing()
         .partial(widgets=trends_main_widget, **(params.get("trends_main_merged") or {}))
         .call()
     )
+
+    del trends_main_widget
 
     grid = (
         task(set_categorical_grid)
         .validate()
         .set_task_instance_id("grid")
         .handle_errors()
-        .with_tracing()
         .skipif(
             conditions=[
                 any_is_empty_df,
@@ -478,6 +491,7 @@ def main(params: dict[str, Any], validate_params_schema: bool = True):
             ],
             unpack_depth=1,
         )
+        .with_tracing()
         .partial(df=events_temporal_index, **(params.get("grid") or {}))
         .call()
     )
@@ -487,7 +501,6 @@ def main(params: dict[str, Any], validate_params_schema: bool = True):
         .validate()
         .set_task_instance_id("grid_maps")
         .handle_errors()
-        .with_tracing()
         .skipif(
             conditions=[
                 any_is_empty_df,
@@ -495,6 +508,7 @@ def main(params: dict[str, Any], validate_params_schema: bool = True):
             ],
             unpack_depth=1,
         )
+        .with_tracing()
         .partial(
             catalogue=catalogue,
             ranking=ranking,
@@ -510,7 +524,6 @@ def main(params: dict[str, Any], validate_params_schema: bool = True):
         .validate()
         .set_task_instance_id("grid_maps_html")
         .handle_errors()
-        .with_tracing()
         .skipif(
             conditions=[
                 any_is_empty_df,
@@ -518,6 +531,7 @@ def main(params: dict[str, Any], validate_params_schema: bool = True):
             ],
             unpack_depth=1,
         )
+        .with_tracing()
         .partial(
             root_path=os.environ["ECOSCOPE_WORKFLOWS_RESULTS"],
             filename_suffix="grid_maps",
@@ -526,18 +540,20 @@ def main(params: dict[str, Any], validate_params_schema: bool = True):
         .mapvalues(argnames=["text"], argvalues=grid_maps)
     )
 
+    del grid_maps
+
     grid_maps_title = (
         task(categorical_widget_title)
         .validate()
         .set_task_instance_id("grid_maps_title")
         .handle_errors()
-        .with_tracing()
         .skipif(
             conditions=[
                 never,
             ],
             unpack_depth=1,
         )
+        .with_tracing()
         .partial(
             catalogue=catalogue,
             cell_km=grid,
@@ -552,39 +568,42 @@ def main(params: dict[str, Any], validate_params_schema: bool = True):
         .validate()
         .set_task_instance_id("grid_maps_widget")
         .handle_errors()
-        .with_tracing()
         .skipif(
             conditions=[
                 never,
             ],
             unpack_depth=1,
         )
+        .with_tracing()
         .partial(title=grid_maps_title, **(params.get("grid_maps_widget") or {}))
         .map(argnames=["view", "data"], argvalues=grid_maps_html)
     )
+
+    del grid_maps_html, grid_maps_title
 
     grid_maps_merged = (
         task(merge_widget_views)
         .validate()
         .set_task_instance_id("grid_maps_merged")
         .handle_errors()
-        .with_tracing()
         .skipif(
             conditions=[
                 never,
             ],
             unpack_depth=1,
         )
+        .with_tracing()
         .partial(widgets=grid_maps_widget, **(params.get("grid_maps_merged") or {}))
         .call()
     )
+
+    del grid_maps_widget
 
     kpi_events_title = (
         task(categorical_widget_title)
         .validate()
         .set_task_instance_id("kpi_events_title")
         .handle_errors()
-        .with_tracing()
         .skipif(
             conditions=[
                 any_is_empty_df,
@@ -592,6 +611,7 @@ def main(params: dict[str, Any], validate_params_schema: bool = True):
             ],
             unpack_depth=1,
         )
+        .with_tracing()
         .partial(
             catalogue=catalogue,
             template="{Measure}",
@@ -605,7 +625,6 @@ def main(params: dict[str, Any], validate_params_schema: bool = True):
         .validate()
         .set_task_instance_id("kpi_distinct_title")
         .handle_errors()
-        .with_tracing()
         .skipif(
             conditions=[
                 any_is_empty_df,
@@ -613,6 +632,7 @@ def main(params: dict[str, Any], validate_params_schema: bool = True):
             ],
             unpack_depth=1,
         )
+        .with_tracing()
         .partial(
             catalogue=catalogue,
             template="Distinct {main} values",
@@ -626,7 +646,6 @@ def main(params: dict[str, Any], validate_params_schema: bool = True):
         .validate()
         .set_task_instance_id("kpi_blank_title")
         .handle_errors()
-        .with_tracing()
         .skipif(
             conditions=[
                 any_is_empty_df,
@@ -634,6 +653,7 @@ def main(params: dict[str, Any], validate_params_schema: bool = True):
             ],
             unpack_depth=1,
         )
+        .with_tracing()
         .partial(
             catalogue=catalogue,
             template="Unassigned {main}",
@@ -647,7 +667,6 @@ def main(params: dict[str, Any], validate_params_schema: bool = True):
         .validate()
         .set_task_instance_id("kpi_events")
         .handle_errors()
-        .with_tracing()
         .skipif(
             conditions=[
                 any_is_empty_df,
@@ -655,6 +674,7 @@ def main(params: dict[str, Any], validate_params_schema: bool = True):
             ],
             unpack_depth=1,
         )
+        .with_tracing()
         .partial(
             catalogue=catalogue,
             kpi="events",
@@ -670,7 +690,6 @@ def main(params: dict[str, Any], validate_params_schema: bool = True):
         .validate()
         .set_task_instance_id("kpi_events_html")
         .handle_errors()
-        .with_tracing()
         .skipif(
             conditions=[
                 any_is_empty_df,
@@ -678,6 +697,7 @@ def main(params: dict[str, Any], validate_params_schema: bool = True):
             ],
             unpack_depth=1,
         )
+        .with_tracing()
         .partial(
             root_path=os.environ["ECOSCOPE_WORKFLOWS_RESULTS"],
             filename_suffix="kpi_events",
@@ -686,44 +706,49 @@ def main(params: dict[str, Any], validate_params_schema: bool = True):
         .mapvalues(argnames=["text"], argvalues=kpi_events)
     )
 
+    del kpi_events
+
     kpi_events_widget = (
         task(create_plot_widget_single_view)
         .validate()
         .set_task_instance_id("kpi_events_widget")
         .handle_errors()
-        .with_tracing()
         .skipif(
             conditions=[
                 never,
             ],
             unpack_depth=1,
         )
+        .with_tracing()
         .partial(title=kpi_events_title, **(params.get("kpi_events_widget") or {}))
         .map(argnames=["view", "data"], argvalues=kpi_events_html)
     )
+
+    del kpi_events_title, kpi_events_html
 
     kpi_events_merged = (
         task(merge_widget_views)
         .validate()
         .set_task_instance_id("kpi_events_merged")
         .handle_errors()
-        .with_tracing()
         .skipif(
             conditions=[
                 never,
             ],
             unpack_depth=1,
         )
+        .with_tracing()
         .partial(widgets=kpi_events_widget, **(params.get("kpi_events_merged") or {}))
         .call()
     )
+
+    del kpi_events_widget
 
     kpi_distinct = (
         task(draw_categorical_kpi)
         .validate()
         .set_task_instance_id("kpi_distinct")
         .handle_errors()
-        .with_tracing()
         .skipif(
             conditions=[
                 any_is_empty_df,
@@ -731,6 +756,7 @@ def main(params: dict[str, Any], validate_params_schema: bool = True):
             ],
             unpack_depth=1,
         )
+        .with_tracing()
         .partial(
             catalogue=catalogue,
             kpi="distinct",
@@ -746,7 +772,6 @@ def main(params: dict[str, Any], validate_params_schema: bool = True):
         .validate()
         .set_task_instance_id("kpi_distinct_html")
         .handle_errors()
-        .with_tracing()
         .skipif(
             conditions=[
                 any_is_empty_df,
@@ -754,6 +779,7 @@ def main(params: dict[str, Any], validate_params_schema: bool = True):
             ],
             unpack_depth=1,
         )
+        .with_tracing()
         .partial(
             root_path=os.environ["ECOSCOPE_WORKFLOWS_RESULTS"],
             filename_suffix="kpi_distinct",
@@ -762,46 +788,51 @@ def main(params: dict[str, Any], validate_params_schema: bool = True):
         .mapvalues(argnames=["text"], argvalues=kpi_distinct)
     )
 
+    del kpi_distinct
+
     kpi_distinct_widget = (
         task(create_plot_widget_single_view)
         .validate()
         .set_task_instance_id("kpi_distinct_widget")
         .handle_errors()
-        .with_tracing()
         .skipif(
             conditions=[
                 never,
             ],
             unpack_depth=1,
         )
+        .with_tracing()
         .partial(title=kpi_distinct_title, **(params.get("kpi_distinct_widget") or {}))
         .map(argnames=["view", "data"], argvalues=kpi_distinct_html)
     )
+
+    del kpi_distinct_title, kpi_distinct_html
 
     kpi_distinct_merged = (
         task(merge_widget_views)
         .validate()
         .set_task_instance_id("kpi_distinct_merged")
         .handle_errors()
-        .with_tracing()
         .skipif(
             conditions=[
                 never,
             ],
             unpack_depth=1,
         )
+        .with_tracing()
         .partial(
             widgets=kpi_distinct_widget, **(params.get("kpi_distinct_merged") or {})
         )
         .call()
     )
 
+    del kpi_distinct_widget
+
     kpi_blank = (
         task(draw_categorical_kpi)
         .validate()
         .set_task_instance_id("kpi_blank")
         .handle_errors()
-        .with_tracing()
         .skipif(
             conditions=[
                 any_is_empty_df,
@@ -809,6 +840,7 @@ def main(params: dict[str, Any], validate_params_schema: bool = True):
             ],
             unpack_depth=1,
         )
+        .with_tracing()
         .partial(
             catalogue=catalogue,
             kpi="blank",
@@ -819,12 +851,13 @@ def main(params: dict[str, Any], validate_params_schema: bool = True):
         .mapvalues(argnames=["df"], argvalues=events_split)
     )
 
+    del trend_period
+
     kpi_blank_html = (
         task(persist_text)
         .validate()
         .set_task_instance_id("kpi_blank_html")
         .handle_errors()
-        .with_tracing()
         .skipif(
             conditions=[
                 any_is_empty_df,
@@ -832,6 +865,7 @@ def main(params: dict[str, Any], validate_params_schema: bool = True):
             ],
             unpack_depth=1,
         )
+        .with_tracing()
         .partial(
             root_path=os.environ["ECOSCOPE_WORKFLOWS_RESULTS"],
             filename_suffix="kpi_blank",
@@ -840,44 +874,49 @@ def main(params: dict[str, Any], validate_params_schema: bool = True):
         .mapvalues(argnames=["text"], argvalues=kpi_blank)
     )
 
+    del kpi_blank
+
     kpi_blank_widget = (
         task(create_plot_widget_single_view)
         .validate()
         .set_task_instance_id("kpi_blank_widget")
         .handle_errors()
-        .with_tracing()
         .skipif(
             conditions=[
                 never,
             ],
             unpack_depth=1,
         )
+        .with_tracing()
         .partial(title=kpi_blank_title, **(params.get("kpi_blank_widget") or {}))
         .map(argnames=["view", "data"], argvalues=kpi_blank_html)
     )
+
+    del kpi_blank_title, kpi_blank_html
 
     kpi_blank_merged = (
         task(merge_widget_views)
         .validate()
         .set_task_instance_id("kpi_blank_merged")
         .handle_errors()
-        .with_tracing()
         .skipif(
             conditions=[
                 never,
             ],
             unpack_depth=1,
         )
+        .with_tracing()
         .partial(widgets=kpi_blank_widget, **(params.get("kpi_blank_merged") or {}))
         .call()
     )
+
+    del kpi_blank_widget
 
     sunburst = (
         task(draw_categorical_sunburst)
         .validate()
         .set_task_instance_id("sunburst")
         .handle_errors()
-        .with_tracing()
         .skipif(
             conditions=[
                 any_is_empty_df,
@@ -885,6 +924,7 @@ def main(params: dict[str, Any], validate_params_schema: bool = True):
             ],
             unpack_depth=1,
         )
+        .with_tracing()
         .partial(catalogue=catalogue, ranking=ranking, **(params.get("sunburst") or {}))
         .mapvalues(argnames=["df"], argvalues=events_split)
     )
@@ -894,7 +934,6 @@ def main(params: dict[str, Any], validate_params_schema: bool = True):
         .validate()
         .set_task_instance_id("sunburst_html")
         .handle_errors()
-        .with_tracing()
         .skipif(
             conditions=[
                 any_is_empty_df,
@@ -902,6 +941,7 @@ def main(params: dict[str, Any], validate_params_schema: bool = True):
             ],
             unpack_depth=1,
         )
+        .with_tracing()
         .partial(
             root_path=os.environ["ECOSCOPE_WORKFLOWS_RESULTS"],
             filename_suffix="sunburst",
@@ -910,44 +950,49 @@ def main(params: dict[str, Any], validate_params_schema: bool = True):
         .mapvalues(argnames=["text"], argvalues=sunburst)
     )
 
+    del sunburst
+
     sunburst_widget = (
         task(create_plot_widget_single_view)
         .validate()
         .set_task_instance_id("sunburst_widget")
         .handle_errors()
-        .with_tracing()
         .skipif(
             conditions=[
                 never,
             ],
             unpack_depth=1,
         )
+        .with_tracing()
         .partial(title="Breakdown", **(params.get("sunburst_widget") or {}))
         .map(argnames=["view", "data"], argvalues=sunburst_html)
     )
+
+    del sunburst_html
 
     sunburst_merged = (
         task(merge_widget_views)
         .validate()
         .set_task_instance_id("sunburst_merged")
         .handle_errors()
-        .with_tracing()
         .skipif(
             conditions=[
                 never,
             ],
             unpack_depth=1,
         )
+        .with_tracing()
         .partial(widgets=sunburst_widget, **(params.get("sunburst_merged") or {}))
         .call()
     )
+
+    del sunburst_widget
 
     main_values_title = (
         task(categorical_widget_title)
         .validate()
         .set_task_instance_id("main_values_title")
         .handle_errors()
-        .with_tracing()
         .skipif(
             conditions=[
                 any_is_empty_df,
@@ -955,6 +1000,7 @@ def main(params: dict[str, Any], validate_params_schema: bool = True):
             ],
             unpack_depth=1,
         )
+        .with_tracing()
         .partial(
             catalogue=catalogue,
             template="{main}",
@@ -968,7 +1014,6 @@ def main(params: dict[str, Any], validate_params_schema: bool = True):
         .validate()
         .set_task_instance_id("bars_main")
         .handle_errors()
-        .with_tracing()
         .skipif(
             conditions=[
                 any_is_empty_df,
@@ -976,6 +1021,7 @@ def main(params: dict[str, Any], validate_params_schema: bool = True):
             ],
             unpack_depth=1,
         )
+        .with_tracing()
         .partial(
             catalogue=catalogue,
             ranking=ranking,
@@ -990,7 +1036,6 @@ def main(params: dict[str, Any], validate_params_schema: bool = True):
         .validate()
         .set_task_instance_id("bars_main_html")
         .handle_errors()
-        .with_tracing()
         .skipif(
             conditions=[
                 any_is_empty_df,
@@ -998,6 +1043,7 @@ def main(params: dict[str, Any], validate_params_schema: bool = True):
             ],
             unpack_depth=1,
         )
+        .with_tracing()
         .partial(
             root_path=os.environ["ECOSCOPE_WORKFLOWS_RESULTS"],
             filename_suffix="main_field_values",
@@ -1006,44 +1052,49 @@ def main(params: dict[str, Any], validate_params_schema: bool = True):
         .mapvalues(argnames=["text"], argvalues=bars_main)
     )
 
+    del bars_main
+
     bars_main_widget = (
         task(create_plot_widget_single_view)
         .validate()
         .set_task_instance_id("bars_main_widget")
         .handle_errors()
-        .with_tracing()
         .skipif(
             conditions=[
                 never,
             ],
             unpack_depth=1,
         )
+        .with_tracing()
         .partial(title=main_values_title, **(params.get("bars_main_widget") or {}))
         .map(argnames=["view", "data"], argvalues=bars_main_html)
     )
+
+    del main_values_title, bars_main_html
 
     bars_main_merged = (
         task(merge_widget_views)
         .validate()
         .set_task_instance_id("bars_main_merged")
         .handle_errors()
-        .with_tracing()
         .skipif(
             conditions=[
                 never,
             ],
             unpack_depth=1,
         )
+        .with_tracing()
         .partial(widgets=bars_main_widget, **(params.get("bars_main_merged") or {}))
         .call()
     )
+
+    del bars_main_widget
 
     points_map = (
         task(draw_categorical_points_map)
         .validate()
         .set_task_instance_id("points_map")
         .handle_errors()
-        .with_tracing()
         .skipif(
             conditions=[
                 any_is_empty_df,
@@ -1051,6 +1102,7 @@ def main(params: dict[str, Any], validate_params_schema: bool = True):
             ],
             unpack_depth=1,
         )
+        .with_tracing()
         .partial(
             catalogue=catalogue,
             ranking=ranking,
@@ -1060,12 +1112,13 @@ def main(params: dict[str, Any], validate_params_schema: bool = True):
         .mapvalues(argnames=["df"], argvalues=events_split)
     )
 
+    del base_maps, ranking
+
     points_map_html = (
         task(persist_text)
         .validate()
         .set_task_instance_id("points_map_html")
         .handle_errors()
-        .with_tracing()
         .skipif(
             conditions=[
                 any_is_empty_df,
@@ -1073,6 +1126,7 @@ def main(params: dict[str, Any], validate_params_schema: bool = True):
             ],
             unpack_depth=1,
         )
+        .with_tracing()
         .partial(
             root_path=os.environ["ECOSCOPE_WORKFLOWS_RESULTS"],
             filename_suffix="points_map",
@@ -1081,12 +1135,13 @@ def main(params: dict[str, Any], validate_params_schema: bool = True):
         .mapvalues(argnames=["text"], argvalues=points_map)
     )
 
+    del points_map
+
     points_map_title = (
         task(categorical_widget_title)
         .validate()
         .set_task_instance_id("points_map_title")
         .handle_errors()
-        .with_tracing()
         .skipif(
             conditions=[
                 any_is_empty_df,
@@ -1094,6 +1149,7 @@ def main(params: dict[str, Any], validate_params_schema: bool = True):
             ],
             unpack_depth=1,
         )
+        .with_tracing()
         .partial(
             catalogue=catalogue,
             template="{main} by location",
@@ -1107,39 +1163,42 @@ def main(params: dict[str, Any], validate_params_schema: bool = True):
         .validate()
         .set_task_instance_id("points_map_widget")
         .handle_errors()
-        .with_tracing()
         .skipif(
             conditions=[
                 never,
             ],
             unpack_depth=1,
         )
+        .with_tracing()
         .partial(title=points_map_title, **(params.get("points_map_widget") or {}))
         .map(argnames=["view", "data"], argvalues=points_map_html)
     )
+
+    del points_map_html, points_map_title
 
     points_map_merged = (
         task(merge_widget_views)
         .validate()
         .set_task_instance_id("points_map_merged")
         .handle_errors()
-        .with_tracing()
         .skipif(
             conditions=[
                 never,
             ],
             unpack_depth=1,
         )
+        .with_tracing()
         .partial(widgets=points_map_widget, **(params.get("points_map_merged") or {}))
         .call()
     )
+
+    del points_map_widget
 
     summary_table = (
         task(categorical_summary_table)
         .validate()
         .set_task_instance_id("summary_table")
         .handle_errors()
-        .with_tracing()
         .skipif(
             conditions=[
                 any_is_empty_df,
@@ -1147,18 +1206,20 @@ def main(params: dict[str, Any], validate_params_schema: bool = True):
             ],
             unpack_depth=1,
         )
+        .with_tracing()
         .partial(
             catalogue=catalogue, cell_km=grid, **(params.get("summary_table") or {})
         )
         .mapvalues(argnames=["df"], argvalues=events_split)
     )
 
+    del events_split
+
     summary_table_drawn = (
         task(draw_table)
         .validate()
         .set_task_instance_id("summary_table_drawn")
         .handle_errors()
-        .with_tracing()
         .skipif(
             conditions=[
                 any_is_empty_df,
@@ -1166,6 +1227,7 @@ def main(params: dict[str, Any], validate_params_schema: bool = True):
             ],
             unpack_depth=1,
         )
+        .with_tracing()
         .partial(
             columns=None,
             table_config={
@@ -1180,12 +1242,13 @@ def main(params: dict[str, Any], validate_params_schema: bool = True):
         .mapvalues(argnames=["dataframe"], argvalues=summary_table)
     )
 
+    del summary_table
+
     summary_table_html = (
         task(persist_text)
         .validate()
         .set_task_instance_id("summary_table_html")
         .handle_errors()
-        .with_tracing()
         .skipif(
             conditions=[
                 any_is_empty_df,
@@ -1193,6 +1256,7 @@ def main(params: dict[str, Any], validate_params_schema: bool = True):
             ],
             unpack_depth=1,
         )
+        .with_tracing()
         .partial(
             root_path=os.environ["ECOSCOPE_WORKFLOWS_RESULTS"],
             filename_suffix="values_table",
@@ -1201,46 +1265,51 @@ def main(params: dict[str, Any], validate_params_schema: bool = True):
         .mapvalues(argnames=["text"], argvalues=summary_table_drawn)
     )
 
+    del summary_table_drawn
+
     summary_table_widget = (
         task(create_table_widget_single_view)
         .validate()
         .set_task_instance_id("summary_table_widget")
         .handle_errors()
-        .with_tracing()
         .skipif(
             conditions=[
                 never,
             ],
             unpack_depth=1,
         )
+        .with_tracing()
         .partial(title="Values table", **(params.get("summary_table_widget") or {}))
         .map(argnames=["view", "data"], argvalues=summary_table_html)
     )
+
+    del summary_table_html
 
     summary_table_merged = (
         task(merge_widget_views)
         .validate()
         .set_task_instance_id("summary_table_merged")
         .handle_errors()
-        .with_tracing()
         .skipif(
             conditions=[
                 never,
             ],
             unpack_depth=1,
         )
+        .with_tracing()
         .partial(
             widgets=summary_table_widget, **(params.get("summary_table_merged") or {})
         )
         .call()
     )
 
+    del summary_table_widget
+
     all_values_table = (
         task(categorical_summary_table)
         .validate()
         .set_task_instance_id("all_values_table")
         .handle_errors()
-        .with_tracing()
         .skipif(
             conditions=[
                 any_is_empty_df,
@@ -1248,6 +1317,7 @@ def main(params: dict[str, Any], validate_params_schema: bool = True):
             ],
             unpack_depth=1,
         )
+        .with_tracing()
         .partial(
             df=events_temporal_index,
             catalogue=catalogue,
@@ -1257,12 +1327,13 @@ def main(params: dict[str, Any], validate_params_schema: bool = True):
         .call()
     )
 
+    del grid
+
     all_values_csv = (
         task(persist_df)
         .validate()
         .set_task_instance_id("all_values_csv")
         .handle_errors()
-        .with_tracing()
         .skipif(
             conditions=[
                 any_is_empty_df,
@@ -1270,22 +1341,26 @@ def main(params: dict[str, Any], validate_params_schema: bool = True):
             ],
             unpack_depth=1,
         )
+        .with_tracing()
         .partial(
             df=all_values_table,
             filetype="csv",
             filename="values_summary",
             root_path=os.environ["ECOSCOPE_WORKFLOWS_RESULTS"],
+            columns=None,
+            sanitize=False,
             **(params.get("all_values_csv") or {}),
         )
         .call()
     )
+
+    del all_values_table
 
     events_table = (
         task(categorical_events_table)
         .validate()
         .set_task_instance_id("events_table")
         .handle_errors()
-        .with_tracing()
         .skipif(
             conditions=[
                 any_is_empty_df,
@@ -1293,6 +1368,7 @@ def main(params: dict[str, Any], validate_params_schema: bool = True):
             ],
             unpack_depth=1,
         )
+        .with_tracing()
         .partial(
             df=events_temporal_index,
             catalogue=catalogue,
@@ -1301,12 +1377,13 @@ def main(params: dict[str, Any], validate_params_schema: bool = True):
         .call()
     )
 
+    del catalogue, events_temporal_index
+
     events_csv = (
         task(persist_df)
         .validate()
         .set_task_instance_id("events_csv")
         .handle_errors()
-        .with_tracing()
         .skipif(
             conditions=[
                 any_is_empty_df,
@@ -1314,54 +1391,62 @@ def main(params: dict[str, Any], validate_params_schema: bool = True):
             ],
             unpack_depth=1,
         )
+        .with_tracing()
         .partial(
             df=events_table,
             filetype="csv",
             filename="events",
             root_path=os.environ["ECOSCOPE_WORKFLOWS_RESULTS"],
+            columns=None,
+            sanitize=False,
             **(params.get("events_csv") or {}),
         )
         .call()
     )
+
+    del events_table
 
     values_file = (
         task(create_files_single_view)
         .validate()
         .set_task_instance_id("values_file")
         .handle_errors()
-        .with_tracing()
         .skipif(
             conditions=[
                 never,
             ],
             unpack_depth=1,
         )
+        .with_tracing()
         .partial(files=all_values_csv, **(params.get("values_file") or {}))
         .call()
     )
+
+    del all_values_csv
 
     events_file = (
         task(create_files_single_view)
         .validate()
         .set_task_instance_id("events_file")
         .handle_errors()
-        .with_tracing()
         .skipif(
             conditions=[
                 never,
             ],
             unpack_depth=1,
         )
+        .with_tracing()
         .partial(files=events_csv, **(params.get("events_file") or {}))
         .call()
     )
+
+    del events_csv
 
     dashboard = (
         task(gather_dashboard)
         .validate()
         .set_task_instance_id("dashboard")
         .handle_errors()
-        .with_tracing()
         .skipif(
             conditions=[
                 any_is_empty_df,
@@ -1369,6 +1454,7 @@ def main(params: dict[str, Any], validate_params_schema: bool = True):
             ],
             unpack_depth=1,
         )
+        .with_tracing()
         .partial(
             details=workflow_details,
             widgets=[
@@ -1388,6 +1474,23 @@ def main(params: dict[str, Any], validate_params_schema: bool = True):
             **(params.get("dashboard") or {}),
         )
         .call()
+    )
+
+    del (
+        workflow_details,
+        time_range,
+        groupers,
+        trends_main_merged,
+        grid_maps_merged,
+        kpi_events_merged,
+        kpi_distinct_merged,
+        kpi_blank_merged,
+        sunburst_merged,
+        bars_main_merged,
+        points_map_merged,
+        summary_table_merged,
+        values_file,
+        events_file,
     )
 
     return dashboard

@@ -5,12 +5,12 @@
 
 ```yaml
 # fingerprint:
-artifacts_sha256_basic: 7344c520fcb913680c830dd574d9a88ca2dd1df6d07b9653f26bb382ae5bf618
-artifacts_sha256_strict: 1324c90f1bd5003cea53ba2c6dfb36e6db188de93609dbbb49f3548c395388dc
+artifacts_sha256_basic: f6ee4a42fce0d6ab402057108f39083a277a7fbcece032beec078417c08f56ce
+artifacts_sha256_strict: 7ea6cf986d73b139a6ccd01e79f93a6aee83bb391dc3c04b1bd58508910b9d07
 installed_requirements:
 - channel: https://repo.prefix.dev/ecoscope-workflows/
   name: ecoscope-platform
-  version: {version: ==2.31.0}
+  version: {version: ==2.49.1}
 - channel: conda-forge
   name: pydeck
   version: {version: ==0.9.2}
@@ -18,10 +18,11 @@ installed_requirements:
   name: ecoscope-workflows-ext-wd
   version: {version: ==0.0.19}
 params_sha256: aa656dfad20b39a4f4c999e2f35ca278eff09bfc93409fdbc082c7f43d7437da
-spec_sha256: ae6b8c77b93c1fedb2b58435feacdf3ca8f27dae9b9222194679e0434222dca7
+spec_sha256: f10b00309e02a8426f3df66c2571f811bcc72092e4b6aee9b1023a0e736c3421
 
 ```
 
 # ecoscope-workflows-categorical-workflow
 
 ![](graph.png)
+
