@@ -44,8 +44,9 @@ requirements:
     channel: conda-forge
 
   # wd-partner-tasks: src/ecoscope-workflows-ext-wd (categorical tasks: _categorical.py).
+  # 0.0.42: charts, KPIs and the sunburst readable in dark mode.
   - name: ecoscope-workflows-ext-wd
-    version: "0.0.19"
+    version: "0.0.42"
     channel: https://repo.prefix.dev/ecoscope-workflows-custom/
 
 rjsf-overrides:
